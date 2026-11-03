@@ -182,6 +182,8 @@ Authentication: `Authorization: Bearer cb_…` (personal token, hashed with SHA-
 | GET/POST | `/api/connected-tools`, `/api/connected-tools/call` | Members (through the brain's MCP): connector tools open to agents, and calling a tool (read-only unless the admin opened everything). |
 | POST | `/api/connectors/mcp/:id/import` | Admin: imports the connector's content now (Claude, read-only). |
 | GET | `/api/connectors/mcp/callback` | OAuth return from the provider (the admin's session, anti-CSRF state tied to the account, 15 min). |
+| POST | `/api/admin/users/:id/invite` | Admin: the invitation to connect Claude for a member without Claude Code or Codex, `{url, days, message}`: a link valid 7 days that signs them in on `/connect` (adding the company's MCP server to Claude or ChatGPT, nothing to install). Revoked by a new token. |
+| GET | `/api/session/invite?code=` | That link: opens the session, then `/connect`; expired or revoked, `/login?invite=expired`. |
 | … | `/api/admin/*`, `/api/onboarding*`, `/api/session*` | Accounts, access, zones, onboarding, sign-in. |
 
 ## Create your company from scratch

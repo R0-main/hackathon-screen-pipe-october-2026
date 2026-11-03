@@ -16,6 +16,7 @@ import { ADMIN_VIEWS, type AdminTab } from "./admin-views"
 import { AutoZones } from "./AutoZones"
 import { ZoneProjects, splitProjects } from "./ZoneProjects"
 import { Moderation } from "./Moderation"
+import { ConnectInviteButton } from "./ConnectInvite"
 import { ScreenCaptureChoice, promptFor } from "./ScreenCaptureChoice"
 import { CheckIcon, CloseIcon, Dot, ErrorText, ZoneTag, zoneColor } from "./ui"
 import { possessive } from "@/lib/install-prompt"
@@ -751,6 +752,7 @@ function ZoneForm({ zones, reload, storeKind }: { zones: Zone[]; reload: () => P
 }
 
 function PromptModal({ userId, name, orgName, prompt: withScreen, onClose }: { userId: string; name: string; orgName: string; prompt: string; onClose: () => void }) {
+  const [tab, setTab] = useState<"connect" | "install">("connect")
   const [screen, setScreen] = useState(true)
   const prompt = promptFor(withScreen, screen)
   const [copied, setCopied] = useState(false)
@@ -814,61 +816,88 @@ function PromptModal({ userId, name, orgName, prompt: withScreen, onClose }: { u
           </button>
         </div>
 
-        <section className="mt-4" aria-labelledby="prompt-modal-install">
-          <h3 id="prompt-modal-install" className="text-[14px] font-medium">
-            Their install prompt
-          </h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-trace">
-            Send it to {first} through a private channel: it contains their token, shown only once. They paste it into Claude Code or Codex, on their
-            computer: it installs everything, then opens {possessive(orgName)} brain for them.
-          </p>
-          <div className="mt-3">
-            <ScreenCaptureChoice
-              screen={screen}
-              who="their"
-              onChange={(s) => {
-                setScreen(s)
-                setCopied(false)
-              }}
-            />
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button ref={copyRef} type="button" className="btn btn-primary" onClick={copy}>
-              {copied ? (
-                <>
-                  <CheckIcon size={14} /> Copied
-                </>
-              ) : (
-                <>
-                  <AgentLogos /> Copy the prompt
-                </>
-              )}
+        <div className="mt-4 flex flex-wrap gap-1.5" role="tablist" aria-label={`How ${first} joins`}>
+          {(
+            [
+              ["connect", "Connect Claude, nothing to install"],
+              ["install", "Install on their computer"],
+            ] as const
+          ).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={`chip ${tab === id ? "chip-on" : ""}`} onClick={() => setTab(id)}>
+              {label}
             </button>
-            {copied && (
-              <span className="text-[13px] text-trace" aria-live="polite">
-                Send it to {first} (Slack, email).
-              </span>
-            )}
-          </div>
-          {copyErr && <ErrorText className="mt-3 text-[12px]">{copyErr}</ErrorText>}
-          {/* The prompt is not shown: only to copy it when the clipboard is missing, and by hand if that fails too. */}
-          <textarea
-            ref={fallbackRef}
-            readOnly
-            value={prompt}
-            tabIndex={copyErr ? 0 : -1}
-            aria-hidden={!copyErr}
-            aria-label={`${first}'s install prompt`}
-            className={copyErr ? "input scroll-thin mono mt-2 h-40 w-full resize-y text-[12px] leading-relaxed" : "sr-only"}
-          />
-        </section>
+          ))}
+        </div>
 
-        <section className="mt-6 border-t border-line pt-5" aria-labelledby="prompt-modal-mcp">
-          <h3 id="prompt-modal-mcp" className="text-[14px] font-medium">
-            Or connect their AI directly, over MCP
-          </h3>
-          <ConnectorSetup userId={userId} isSelf={false} />
-        </section>
+        {tab === "connect" && (
+          <section className="mt-4" aria-labelledby="prompt-modal-connect">
+            <h3 id="prompt-modal-connect" className="text-[14px] font-medium">
+              Their invitation to connect Claude
+            </h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-trace">
+              For {first} without Claude Code or Codex (finance, sales…): a link that signs them in and shows how to add {possessive(orgName)} brain to
+              Claude or ChatGPT in two minutes. They ask it from there, in their zones; their computer does not feed it.
+            </p>
+            <div className="mt-3">
+              <ConnectInviteButton userId={userId} name={name} />
+            </div>
+            <details className="mt-4 border-t border-line pt-3">
+              <summary className="cursor-pointer text-[13px] text-trace hover:text-ink">Or set it up with them: their MCP server address</summary>
+              <ConnectorSetup userId={userId} isSelf={false} />
+            </details>
+          </section>
+        )}
+
+        {tab === "install" && (
+          <section className="mt-4" aria-labelledby="prompt-modal-install">
+            <h3 id="prompt-modal-install" className="text-[14px] font-medium">
+              Their install prompt
+            </h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-trace">
+              Send it to {first} through a private channel: it contains their token, shown only once. They paste it into Claude Code or Codex, on their
+              computer: it installs everything, then opens {possessive(orgName)} brain for them.
+            </p>
+            <div className="mt-3">
+              <ScreenCaptureChoice
+                screen={screen}
+                who="their"
+                onChange={(s) => {
+                  setScreen(s)
+                  setCopied(false)
+                }}
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button ref={copyRef} type="button" className="btn btn-primary" onClick={copy}>
+                {copied ? (
+                  <>
+                    <CheckIcon size={14} /> Copied
+                  </>
+                ) : (
+                  <>
+                    <AgentLogos /> Copy the prompt
+                  </>
+                )}
+              </button>
+              {copied && (
+                <span className="text-[13px] text-trace" aria-live="polite">
+                  Send it to {first} (Slack, email).
+                </span>
+              )}
+            </div>
+            {copyErr && <ErrorText className="mt-3 text-[12px]">{copyErr}</ErrorText>}
+            {/* The prompt is not shown: only to copy it when the clipboard is missing, and by hand if that fails too. */}
+            <textarea
+              ref={fallbackRef}
+              readOnly
+              value={prompt}
+              tabIndex={copyErr ? 0 : -1}
+              aria-hidden={!copyErr}
+              aria-label={`${first}'s install prompt`}
+              className={copyErr ? "input scroll-thin mono mt-2 h-40 w-full resize-y text-[12px] leading-relaxed" : "sr-only"}
+            />
+          </section>
+        )}
       </div>
     </div>
   )
