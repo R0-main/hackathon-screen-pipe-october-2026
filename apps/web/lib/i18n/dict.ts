@@ -72,6 +72,7 @@ export const en = {
   },
   login: {
     tagline: "The whole team's context, captured by Screenpipe, distilled, shared.",
+    inviteExpired: "This invitation link has expired, or a new one replaced it: ask your admin for a new invitation.",
     home: "Home page",
     tokenLabel: "Your personal token",
     tokenHelp: "The same token as in your install prompt, provided by the admin.",

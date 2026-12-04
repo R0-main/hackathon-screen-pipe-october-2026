@@ -215,6 +215,25 @@ export function verifyLoginCode(code: string | null | undefined): Promise<string
   return verifySigned(code ?? undefined, "link1")
 }
 
+/** Validity of an invitation link (Team and access → invite to connect Claude). */
+export const INVITE_LINK_DAYS = 7
+
+/**
+ * Invitation link for someone without Claude Code or Codex: opened in the browser, it signs them in and shows how to
+ * connect Claude (the company's MCP server, nothing to install). Signed like a sign-in link with its own purpose,
+ * valid INVITE_LINK_DAYS; regenerating the person's token revokes it, like their connector address.
+ */
+export async function createInviteCode(userId: string): Promise<string> {
+  const tokenHash = await tokenHashOf(userId)
+  if (!tokenHash) throw new Error("Member not found.")
+  const exp = String(Date.now() + INVITE_LINK_DAYS * 86400_000)
+  return `${userId}.${exp}.${await sign(userId, exp, tokenHash, "inv1")}`
+}
+
+export function verifyInviteCode(code: string | null | undefined): Promise<string | null> {
+  return verifySigned(code ?? undefined, "inv1")
+}
+
 /** Validity of the upload code of an onboarding prepared by Claude Code or Codex (reading the history included). */
 export const ONBOARDING_CODE_HOURS = 2
 

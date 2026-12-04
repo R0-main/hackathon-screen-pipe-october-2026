@@ -20,12 +20,15 @@ export function LoginForm({
   accounts = [],
   currentId = null,
   adding = false,
+  inviteExpired = false,
 }: {
   demo: boolean
   signup?: boolean
   accounts?: RememberedAccount[]
   currentId?: string | null
   adding?: boolean
+  /** Arrived from an invitation link that expired, or was revoked by a new token. */
+  inviteExpired?: boolean
 }) {
   const { t } = useT()
   const [list, setList] = useState(accounts)
@@ -93,6 +96,12 @@ export function LoginForm({
           <h1 className="mt-3 text-[24px] font-medium leading-tight">NOS Brainer</h1>
           <p className="mt-1 text-[13px] text-trace">{t.login.tagline}</p>
         </div>
+
+        {inviteExpired && (
+          <p role="status" className="inset mb-3 px-3 py-2 text-[13px]">
+            {t.login.inviteExpired}
+          </p>
+        )}
 
         {hasList && (
           <section className="panel p-2" aria-labelledby="companies-title" aria-busy={busy !== null}>
